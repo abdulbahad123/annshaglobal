@@ -17,21 +17,19 @@ export const getCMSConfig = async (req, res, next) => {
 
 export const updateCMSConfig = async (req, res, next) => {
   try {
-    const updateData = req.body;
+    const { _id, __v, createdAt, updatedAt, key, ...cleanUpdate } = req.body || {};
 
     if (isMongoConnected()) {
-      let config = await CMSContent.findOne({ key: 'homepage_config' });
-      if (!config) {
-        config = new CMSContent({ key: 'homepage_config', ...updateData });
-      } else {
-        Object.assign(config, updateData);
-      }
-      await config.save();
+      const config = await CMSContent.findOneAndUpdate(
+        { key: 'homepage_config' },
+        { $set: { key: 'homepage_config', ...cleanUpdate } },
+        { new: true, upsert: true, strict: false }
+      );
       return res.status(200).json({ success: true, message: 'Website settings updated successfully.', config });
     }
 
     const current = dbStore.read('cms');
-    const updated = { ...current, ...updateData };
+    const updated = { ...current, ...cleanUpdate };
     dbStore.write('cms', updated);
 
     res.status(200).json({ success: true, message: 'Website settings updated successfully.', config: updated });

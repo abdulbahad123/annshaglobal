@@ -3,6 +3,12 @@ import mongoose from 'mongoose';
 const cmsContentSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true, default: 'homepage_config' },
 
+  header: {
+    logoUrl: { type: String, default: '/images/logo.webp' },
+    logoTitle: { type: String, default: 'annsha GIFTS' },
+    backgroundImage: { type: String, default: '/images/Soft Ivory Wave Gradient.png' }
+  },
+
   announcementBar: {
     enabled: { type: Boolean, default: true },
     shippingText: { type: String, default: 'Free Shipping on Orders Above $50' },
@@ -55,6 +61,7 @@ const cmsContentSchema = new mongoose.Schema({
   }],
 
   footer: {
+    logoUrl: { type: String, default: '' },
     aboutText: { type: String, default: 'Your one-stop destination for premium products and unique finds.' },
     playStoreLink: { type: String, default: '#' },
     appStoreLink: { type: String, default: '#' },

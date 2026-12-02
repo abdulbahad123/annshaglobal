@@ -2887,11 +2887,66 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
 
                         {/* Live Graphic Logo Preview Box */}
                         <div className="sm:col-span-4 p-4 rounded bg-[#FAF5EE] border border-slate-200 text-center flex flex-col items-center justify-center">
-                          <span className="text-[10px] uppercase font-bold text-slate-500 mb-2">Live Logo Preview</span>
+                          <span className="text-[10px] uppercase font-bold text-slate-500 mb-2">Header Logo Preview</span>
                           <div className="bg-white p-2 rounded border border-slate-200 shadow-sm flex items-center justify-center w-full min-h-[64px]">
                             <img
                               src={cmsConfig.header?.logoUrl || '/images/logo.webp'}
-                              alt="Logo Preview"
+                              alt="Header Logo Preview"
+                              className="h-10 w-auto object-contain"
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = '/images/logo.png';
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Footer Logo Upload & Preview */}
+                      <div className="border-t border-slate-200 pt-4 mt-3 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                        <div className="sm:col-span-8 space-y-2">
+                          <label className="text-[11px] font-semibold text-slate-700 block">
+                            Footer Logo Image or Paste URL (PNG / WebP / SVG)
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <label className="cursor-pointer font-bold text-[#704214] hover:text-[#59330E] hover:bg-[#F5EBE1] flex items-center justify-center gap-2 px-4 py-2 bg-white border-2 border-dashed border-[#C59B27] rounded-sm text-xs transition-colors shrink-0">
+                              <Upload className="w-4 h-4 text-[#704214]" />
+                              <span>Upload Footer Logo</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  if (e.target.files?.[0]) {
+                                    handleUploadBannerImage(e.target.files[0], (webpUrl) => {
+                                      setCmsConfig((prev) => ({
+                                        ...prev,
+                                        footer: { ...(prev?.footer || {}), logoUrl: webpUrl }
+                                      }));
+                                    });
+                                  }
+                                }}
+                              />
+                            </label>
+                            <input
+                              type="text"
+                              value={cmsConfig.footer?.logoUrl || ''}
+                              onChange={(e) => setCmsConfig({
+                                ...cmsConfig,
+                                footer: { ...(cmsConfig.footer || {}), logoUrl: e.target.value }
+                              })}
+                              placeholder="Leave empty to use Header Logo (or paste URL)"
+                              className="w-full px-3 py-2 bg-[#FAF5EE] border border-slate-200 rounded-sm text-xs font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="sm:col-span-4 p-4 rounded bg-[#FAF5EE] border border-slate-200 text-center flex flex-col items-center justify-center">
+                          <span className="text-[10px] uppercase font-bold text-slate-500 mb-2">Footer Logo Preview</span>
+                          <div className="bg-[#220D04] p-2 rounded border border-slate-700 shadow-sm flex items-center justify-center w-full min-h-[64px]">
+                            <img
+                              src={cmsConfig.footer?.logoUrl || cmsConfig.header?.logoUrl || '/images/logo.png'}
+                              alt="Footer Logo Preview"
                               className="h-10 w-auto object-contain"
                               onError={(e) => {
                                 e.target.onerror = null;

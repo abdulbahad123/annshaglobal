@@ -207,6 +207,7 @@ export default function App() {
   }
 
   const logoUrl = cmsConfig?.header?.logoUrl || '/images/logo.webp';
+  const footerLogoUrl = cmsConfig?.footer?.logoUrl || logoUrl || '/images/logo.png';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF7F0] text-[#2B1E16] selection:bg-[#704214] selection:text-white pb-14 lg:pb-0">
@@ -382,7 +383,7 @@ export default function App() {
       {/* 5. Luxury Dark Footer */}
       <Footer
         config={cmsConfig}
-        logoUrl={logoUrl}
+        logoUrl={footerLogoUrl}
         onSelectNav={handleSelectNav}
         onSelectCategory={handleSelectCategory}
         onOpenAdmin={() => navigate('/admin')}
