@@ -930,7 +930,10 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
   const handleSaveCMS = async () => {
     setLoading(true);
     try {
-      await axiosClient.put('/cms/config', cmsConfig);
+      const res = await axiosClient.put('/cms/config', cmsConfig);
+      if (res?.success && res?.config) {
+        setCmsConfig(res.config);
+      }
       showNotification('Storefront Website configuration updated successfully! Changes published.');
     } catch (err) {
       alert(err.message);
@@ -2847,11 +2850,19 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                                   className="hidden"
                                   onChange={(e) => {
                                     if (e.target.files?.[0]) {
-                                      handleUploadBannerImage(e.target.files[0], (webpUrl) => {
-                                        setCmsConfig((prev) => ({
-                                          ...prev,
-                                          header: { ...(prev?.header || {}), logoUrl: webpUrl }
-                                        }));
+                                      handleUploadBannerImage(e.target.files[0], async (webpUrl) => {
+                                        const updated = {
+                                          ...cmsConfig,
+                                          header: { ...(cmsConfig?.header || {}), logoUrl: webpUrl }
+                                        };
+                                        setCmsConfig(updated);
+                                        try {
+                                          const saveRes = await axiosClient.put('/cms/config', updated);
+                                          if (saveRes?.success && saveRes?.config) setCmsConfig(saveRes.config);
+                                          showNotification('Header Logo uploaded and saved!');
+                                        } catch (err) {
+                                          alert('Logo uploaded but failed to save: ' + err.message);
+                                        }
                                       });
                                     }
                                   }}
@@ -2918,11 +2929,19 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                                 className="hidden"
                                 onChange={(e) => {
                                   if (e.target.files?.[0]) {
-                                    handleUploadBannerImage(e.target.files[0], (webpUrl) => {
-                                      setCmsConfig((prev) => ({
-                                        ...prev,
-                                        footer: { ...(prev?.footer || {}), logoUrl: webpUrl }
-                                      }));
+                                    handleUploadBannerImage(e.target.files[0], async (webpUrl) => {
+                                      const updated = {
+                                        ...cmsConfig,
+                                        footer: { ...(cmsConfig?.footer || {}), logoUrl: webpUrl }
+                                      };
+                                      setCmsConfig(updated);
+                                      try {
+                                        const saveRes = await axiosClient.put('/cms/config', updated);
+                                        if (saveRes?.success && saveRes?.config) setCmsConfig(saveRes.config);
+                                        showNotification('Footer Logo uploaded and saved!');
+                                      } catch (err) {
+                                        alert('Footer logo uploaded but failed to save: ' + err.message);
+                                      }
                                     });
                                   }
                                 }}
