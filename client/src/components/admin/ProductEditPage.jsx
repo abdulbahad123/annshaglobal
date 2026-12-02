@@ -242,14 +242,14 @@ export default function ProductEditPage({ productId, isNew = false, onBack, cate
             <span>&gt;</span>
             <span>Products</span>
             <span>&gt;</span>
-            <span>Items</span>
+            <span>Products</span>
             <span>&gt;</span>
             <span className="font-semibold text-[#1d2327]">
-              {isNew ? 'Add Item' : `Edit Item (${form.title || productId})`}
+              {isNew ? 'Add Product' : `Edit Product (${form.title || productId})`}
             </span>
           </nav>
           <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327] tracking-tight">
-            {isNew ? 'Add Item' : 'Edit Item'}
+            {isNew ? 'Add Product' : 'Edit Product'}
           </h1>
         </div>
 

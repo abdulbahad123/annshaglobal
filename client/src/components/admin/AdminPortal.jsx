@@ -1434,10 +1434,10 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                     </div>
                   </div>
 
-                  {/* Items Group */}
+                  {/* Products Group */}
                   <div className="pt-1 pb-0.5">
                     <div className="px-3 py-1 text-[11px] font-bold text-slate-400 flex items-center justify-between">
-                      <span>• Items</span>
+                      <span>• Products</span>
                       <ChevronDown className="w-3 h-3 text-slate-500" />
                     </div>
                     <div className="pl-2 space-y-0.5">
@@ -1446,14 +1446,14 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                         onClick={() => handleNavigate('/admin/product/new')}
                         className={`w-full text-left px-3 py-1.5 rounded-lg transition-colors ${currentView === 'add_product' ? 'bg-[#704214] text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}
                       >
-                        • Add Item
+                        • Add Product
                       </button>
                       <button
                         type="button"
                         onClick={() => handleNavigate('/admin/products')}
                         className={`w-full text-left px-3 py-1.5 rounded-lg transition-colors ${currentView === 'products' || currentView === 'edit_product' || currentView === 'manage_item_variations' ? 'bg-[#704214] text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'}`}
                       >
-                        • Items List
+                        • Products List
                       </button>
                     </div>
                   </div>
@@ -2395,7 +2395,7 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h1 className="font-sans text-2xl font-bold text-slate-900">
-                      Items
+                      Products
                     </h1>
                     <p className="text-xs text-slate-500">
                       Manage store products with image uploads, variants, and full specifications
@@ -2407,7 +2407,7 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                       className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#704214] text-white rounded text-xs font-semibold hover:bg-[#59330E] shadow-sm"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>+ Add Item</span>
+                      <span>Add Product</span>
                     </button>
                     <button className="inline-flex items-center gap-1.5 px-3 py-2 bg-white text-slate-700 border border-slate-200 rounded text-xs font-medium hover:bg-slate-100">
                       <Upload className="w-3.5 h-3.5" />

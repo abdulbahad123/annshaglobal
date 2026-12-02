@@ -76,7 +76,7 @@ export default function VariationsListPage({ onNavigate, onAddVariant, onEditVar
             className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#2271b1] hover:bg-[#135e96] text-white rounded text-xs font-semibold shadow-sm transition-all border border-[#2271b1]"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>+ Add Variation</span>
+            <span>Add Variation</span>
           </button>
         </div>
       </div>

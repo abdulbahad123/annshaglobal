@@ -191,7 +191,7 @@ export default function ManageProductVariationsPage({ productId, onBack, onSaved
             <span>&gt;</span>
             <span>Shop Management</span>
             <span>&gt;</span>
-            <span>Items</span>
+            <span>Products</span>
             <span>&gt;</span>
             <span className="truncate max-w-[200px]">{product?.title || productId}</span>
             <span>&gt;</span>

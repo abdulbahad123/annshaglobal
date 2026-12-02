@@ -259,7 +259,7 @@ export default function VariantEditPage({ variantId, isNew = false, categories =
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5e548e] hover:bg-[#4a4175] text-white rounded text-xs font-semibold shadow-sm transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Add Option</span>
+              <span>Add Option</span>
             </button>
           </div>
 
