@@ -1,25 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Star, Heart, ShoppingCart, Check, ArrowRight, ShieldCheck, Truck } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
 
 export default function QuickViewModal({ product, isOpen, onClose, onSelectProduct }) {
-  if (!isOpen || !product) return null;
-
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addToCart } = useCart();
 
-  const [activeImage, setActiveImage] = useState(product.images?.[0] || '');
-  const [selectedVariant, setSelectedVariant] = useState(product.variants?.[0] || null);
-  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || 'Standard');
+  const [activeImage, setActiveImage] = useState(product?.images?.[0] || '');
+  const [selectedVariant, setSelectedVariant] = useState(product?.variants?.[0] || null);
+  const [selectedSize, setSelectedSize] = useState(product?.sizes?.[0] || 'Standard');
   const [quantity, setQuantity] = useState(1);
   const [addedSuccess, setAddedSuccess] = useState(false);
 
+  useEffect(() => {
+    if (product) {
+      setActiveImage(product.images?.[0] || '');
+      setSelectedVariant(product.variants?.[0] || null);
+      setSelectedSize(product.sizes?.[0] || 'Standard');
+      setQuantity(1);
+    }
+  }, [product?._id]);
+
+  if (!isOpen || !product) return null;
+
   const isFavorited = isInWishlist(product._id);
+  const displayPrice = Number(selectedVariant?.price) > 0 ? Number(selectedVariant.price) : Number(product.price);
 
   // Discount percentage calculation
-  const discountPct = product.comparePrice > product.price
-    ? Math.round((1 - product.price / product.comparePrice) * 100)
+  const discountPct = product.comparePrice > displayPrice
+    ? Math.round((1 - displayPrice / product.comparePrice) * 100)
     : null;
 
   const handleAddToCart = () => {
@@ -63,7 +73,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onSelectProdu
               {/* Main Featured Image Container */}
               <div className="relative w-full aspect-square rounded-2xl bg-gradient-to-b from-[#FAF5EE] to-[#FFFDF9] border border-[#F0E7DB] p-4 sm:p-6 flex items-center justify-center overflow-hidden">
                 {discountPct && (
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#B93822] text-white text-[11px] font-bold rounded-full shadow-sm">
+                  <span className="absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#B93822] text-white text-[11px] font-bold rounded-full shadow-sm">
                     -{discountPct}% OFF
                   </span>
                 )}
@@ -77,7 +87,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onSelectProdu
                 {/* Wishlist toggle */}
                 <button
                   onClick={() => toggleWishlist(product)}
-                  className={`absolute top-3 right-3 w-8 h-8 rounded-full border border-[#EADBCC] flex items-center justify-center transition-all ${
+                  className={`absolute top-3 right-3 z-10 w-8 h-8 rounded-full border border-[#EADBCC] flex items-center justify-center transition-all ${
                     isFavorited ? 'bg-[#FDF0EE] text-[#B93822]' : 'bg-white/90 text-[#7A6E65] hover:text-[#704214]'
                   }`}
                   aria-label="Toggle wishlist"
@@ -147,15 +157,15 @@ export default function QuickViewModal({ product, isOpen, onClose, onSelectProdu
               {/* Price Banner */}
               <div className="flex items-baseline gap-3 p-3 bg-[#FAF5EE] rounded-xl border border-[#F0E7DB]">
                 <span className="font-serif text-2xl font-bold text-[#2B1E16]">
-                  ${Number(product.price).toFixed(2)}
+                  ${displayPrice.toFixed(2)}
                 </span>
-                {product.comparePrice > product.price && (
+                {product.comparePrice > displayPrice && (
                   <>
                     <span className="text-sm text-[#7A6E65] line-through">
                       ${Number(product.comparePrice).toFixed(2)}
                     </span>
                     <span className="text-xs font-bold text-[#B93822] bg-[#FDF0EE] px-2 py-0.5 rounded-full">
-                      Save ${(product.comparePrice - product.price).toFixed(2)}
+                      Save ${(product.comparePrice - displayPrice).toFixed(2)}
                     </span>
                   </>
                 )}
@@ -178,7 +188,10 @@ export default function QuickViewModal({ product, isOpen, onClose, onSelectProdu
                     {product.variants.map((v, i) => (
                       <button
                         key={i}
-                        onClick={() => setSelectedVariant(v)}
+                        onClick={() => {
+                          setSelectedVariant(v);
+                          if (v.image) setActiveImage(v.image);
+                        }}
                         className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${
                           (selectedVariant?.name === v.name || selectedVariant?.color === v.color) 
                             ? 'border-[#704214] ring-2 ring-[#704214]/20 scale-110' 

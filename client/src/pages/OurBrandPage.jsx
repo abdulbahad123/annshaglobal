@@ -193,7 +193,7 @@ export default function OurBrandPage({ config = {} }) {
                   <text
                     x="37"
                     y="60"
-                    fontFamily="Playfair Display, serif"
+                    fontFamily="'Plus Jakarta Sans', sans-serif"
                     fontSize="36"
                     fontWeight="700"
                     fill="#704214"
@@ -203,7 +203,7 @@ export default function OurBrandPage({ config = {} }) {
                   <text
                     x="48"
                     y="66"
-                    fontFamily="Playfair Display, serif"
+                    fontFamily="'Plus Jakarta Sans', sans-serif"
                     fontSize="32"
                     fontWeight="600"
                     fill="#C59B27"

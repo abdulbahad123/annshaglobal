@@ -712,11 +712,19 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
       const list = cmsConfig?.pdpSettings?.coupons || [];
       await axiosClient.put('/cms/config', cmsConfig);
       for (const cp of list) {
+        const payload = {
+          ...cp,
+          code: String(cp.code || '').trim().toUpperCase(),
+          title: cp.title || `Flat ₹${cp.discount || 100} OFF`,
+          discount: Number(cp.discount || 100),
+          minPurchaseAmount: Number(cp.minPurchaseAmount ?? cp.minOrder ?? 0),
+          endDate: cp.endDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        };
         if (cp._id && !String(cp._id).startsWith('temp_')) {
-          await axiosClient.put(`/coupons/admin/${cp._id}`, cp).catch(() => {});
-        } else {
-          const res = await axiosClient.post('/coupons/admin', cp).catch(() => {});
-          if (res?.data?.coupon?._id) cp._id = res.data.coupon._id;
+          await axiosClient.put(`/coupons/admin/${cp._id}`, payload);
+        } else if (payload.code) {
+          const res = await axiosClient.post('/coupons/admin', payload);
+          if (res?.coupon?._id) cp._id = res.coupon._id;
         }
       }
       showNotification('Coupons & Vouchers saved and published to live database!');
@@ -3151,29 +3159,50 @@ export default function AdminPortal({ onBackToStore, onClose, currentPath = '/ad
                         3. Four Value Props / Trust Badges
                       </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        {[0, 1, 2, 3].map((idx) => (
+                        {[
+                          { title: 'Free Shipping', subtitle: 'On All Orders', icon: 'truck' },
+                          { title: 'Secure Payments', subtitle: '100% Secure', icon: 'shield' },
+                          { title: 'Easy Returns', subtitle: 'Within 7 Days', icon: 'rotate' },
+                          { title: 'Exclusive Offers', subtitle: 'Save More', icon: 'gift' }
+                        ].map((defBadge, idx) => (
                           <div key={idx} className="p-3 rounded-sm bg-[#FAF5EE] border border-slate-200 space-y-2">
                             <span className="font-bold text-[11px] text-[#704214]">Badge {idx + 1}</span>
                             <input
                               type="text"
-                              placeholder="Title"
-                              value={cmsConfig.valueProps?.[idx]?.title || ''}
+                              placeholder={defBadge.title}
+                              value={cmsConfig.valueProps?.[idx]?.title ?? ''}
                               onChange={(e) => {
-                                const updated = [...(cmsConfig.valueProps || [])];
-                                if (!updated[idx]) updated[idx] = {};
-                                updated[idx].title = e.target.value;
+                                const defaults = [
+                                  { title: 'Free Shipping', subtitle: 'On All Orders', icon: 'truck' },
+                                  { title: 'Secure Payments', subtitle: '100% Secure', icon: 'shield' },
+                                  { title: 'Easy Returns', subtitle: 'Within 7 Days', icon: 'rotate' },
+                                  { title: 'Exclusive Offers', subtitle: 'Save More', icon: 'gift' }
+                                ];
+                                const updated = [0, 1, 2, 3].map(i => ({
+                                  ...defaults[i],
+                                  ...(cmsConfig.valueProps?.[i] || {})
+                                }));
+                                updated[idx] = { ...updated[idx], title: e.target.value };
                                 setCmsConfig({ ...cmsConfig, valueProps: updated });
                               }}
                               className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
                             />
                             <input
                               type="text"
-                              placeholder="Subtitle"
-                              value={cmsConfig.valueProps?.[idx]?.subtitle || ''}
+                              placeholder={defBadge.subtitle}
+                              value={cmsConfig.valueProps?.[idx]?.subtitle ?? ''}
                               onChange={(e) => {
-                                const updated = [...(cmsConfig.valueProps || [])];
-                                if (!updated[idx]) updated[idx] = {};
-                                updated[idx].subtitle = e.target.value;
+                                const defaults = [
+                                  { title: 'Free Shipping', subtitle: 'On All Orders', icon: 'truck' },
+                                  { title: 'Secure Payments', subtitle: '100% Secure', icon: 'shield' },
+                                  { title: 'Easy Returns', subtitle: 'Within 7 Days', icon: 'rotate' },
+                                  { title: 'Exclusive Offers', subtitle: 'Save More', icon: 'gift' }
+                                ];
+                                const updated = [0, 1, 2, 3].map(i => ({
+                                  ...defaults[i],
+                                  ...(cmsConfig.valueProps?.[i] || {})
+                                }));
+                                updated[idx] = { ...updated[idx], subtitle: e.target.value };
                                 setCmsConfig({ ...cmsConfig, valueProps: updated });
                               }}
                               className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"

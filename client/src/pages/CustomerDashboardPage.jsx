@@ -18,19 +18,29 @@ import {
   ExternalLink,
   Sparkles,
   RefreshCw,
-  FileText
+  FileText,
+  Tag,
+  Copy,
+  Check
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import axiosClient from '../api/axiosClient';
 
 export default function CustomerDashboardPage({ navigate, onSelectProduct, onShopNow }) {
   const { user, logout, updateUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'profile' | 'addresses'
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'coupons' | 'profile' | 'addresses'
   
   // Orders State
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
+
+  // Coupons State
+  const [coupons, setCoupons] = useState([]);
+  const [couponsLoading, setCouponsLoading] = useState(false);
+  const [copiedCouponCode, setCopiedCouponCode] = useState(null);
+  const [claimCode, setClaimCode] = useState('');
+  const [claimMessage, setClaimMessage] = useState({ type: '', text: '' });
 
   // Profile Form State
   const [profileForm, setProfileForm] = useState({
@@ -59,9 +69,65 @@ export default function CustomerDashboardPage({ navigate, onSelectProduct, onSho
     }
   };
 
+  const fetchCoupons = async () => {
+    setCouponsLoading(true);
+    try {
+      const res = await axiosClient.get('/coupons');
+      if (res.success && Array.isArray(res.coupons)) {
+        setCoupons(res.coupons);
+      }
+    } catch (err) {
+      console.error('Error fetching coupons:', err);
+    } finally {
+      setCouponsLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchOrders();
+    fetchCoupons();
   }, [user]);
+
+  const handleCopyAndApplyCoupon = (code) => {
+    try {
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      localStorage.setItem('annsha_applied_coupon', code);
+    } catch (e) {}
+    setCopiedCouponCode(code);
+    setTimeout(() => setCopiedCouponCode(null), 3000);
+  };
+
+  const handleClaimCustomCoupon = async (e) => {
+    e.preventDefault();
+    const clean = claimCode.trim().toUpperCase();
+    if (!clean) return;
+    setClaimMessage({ type: '', text: '' });
+    try {
+      const res = await axiosClient.post('/coupons/validate', {
+        code: clean,
+        cartTotal: 99999,
+        customerEmail: user?.email || ''
+      });
+      if (res.valid && res.coupon) {
+        try {
+          localStorage.setItem('annsha_applied_coupon', res.coupon.code);
+        } catch (err) {}
+        if (!coupons.some(c => c.code === res.coupon.code)) {
+          setCoupons(prev => [res.coupon, ...prev]);
+        }
+        setClaimMessage({
+          type: 'success',
+          text: `Coupon "${res.coupon.code}" claimed and saved for checkout!`
+        });
+        setClaimCode('');
+      }
+    } catch (err) {
+      setClaimMessage({
+        type: 'error',
+        text: err.message || `Coupon "${clean}" is invalid or expired.`
+      });
+    }
+  };
 
   // Handle Profile Update
   const handleProfileSubmit = async (e) => {
@@ -220,6 +286,25 @@ export default function CustomerDashboardPage({ navigate, onSelectProduct, onSho
                 activeTab === 'orders' ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-[#704214]'
               }`}>
                 {orders.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('coupons')}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === 'coupons'
+                  ? 'bg-[#704214] text-white shadow-xs'
+                  : 'text-[#2B1E16] hover:bg-[#FAF5EE]'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Tag className="w-4 h-4" />
+                <span>Coupons &amp; Offers</span>
+              </div>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                activeTab === 'coupons' ? 'bg-white/20 text-white' : 'bg-[#FAF5EE] text-[#704214]'
+              }`}>
+                {coupons.length}
               </span>
             </button>
 
@@ -432,6 +517,116 @@ export default function CustomerDashboardPage({ navigate, onSelectProduct, onSho
                     })}
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* TAB 1B: COUPONS & OFFERS */}
+            {activeTab === 'coupons' && (
+              <div className="space-y-4">
+                <div className="bg-white border border-[#F0E7DB] rounded-2xl p-6 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-lg font-serif font-bold text-[#2B1E16] flex items-center gap-2">
+                        <Tag className="w-5 h-5 text-[#704214]" />
+                        <span>Available Coupons &amp; Vouchers</span>
+                      </h2>
+                      <p className="text-xs text-[#7A6E65] mt-0.5">
+                        Claim or copy active promo codes to auto-apply at checkout.
+                      </p>
+                    </div>
+                    <button
+                      onClick={fetchCoupons}
+                      disabled={couponsLoading}
+                      className="p-1.5 text-xs text-[#7A6E65] hover:text-[#704214] flex items-center gap-1 self-start sm:self-auto"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${couponsLoading ? 'animate-spin' : ''}`} />
+                      <span>Refresh</span>
+                    </button>
+                  </div>
+
+                  {/* Claim / Add Coupon Code Input */}
+                  <form onSubmit={handleClaimCustomCoupon} className="flex flex-col sm:flex-row gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={claimCode}
+                      onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
+                      placeholder="Enter coupon code (e.g. NEW100)"
+                      className="flex-1 px-4 py-2.5 text-xs font-mono font-bold uppercase rounded-xl bg-[#FAF5EE] border border-[#EADBCC] text-[#2B1E16] focus:border-[#704214] focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 bg-[#704214] hover:bg-[#59330E] text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+                    >
+                      Claim Coupon
+                    </button>
+                  </form>
+
+                  {claimMessage.text && (
+                    <div className={`p-3 rounded-xl text-xs font-semibold ${
+                      claimMessage.type === 'success'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : 'bg-rose-50 text-rose-800 border border-rose-200'
+                    }`}>
+                      {claimMessage.text}
+                    </div>
+                  )}
+
+                  {couponsLoading ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {[1, 2].map(i => (
+                        <div key={i} className="h-28 rounded-2xl bg-[#FAF5EE] animate-pulse border border-[#F0E7DB]" />
+                      ))}
+                    </div>
+                  ) : coupons.length === 0 ? (
+                    <div className="text-center py-8 text-xs text-[#7A6E65]">
+                      No active coupons available right now. Check back soon!
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                      {coupons.map((cp, idx) => {
+                        const isCopied = copiedCouponCode === cp.code;
+                        return (
+                          <div
+                            key={cp._id || idx}
+                            className="p-4 rounded-2xl bg-[#FAF5EE] border border-[#EADBCC] flex items-center justify-between gap-3 hover:border-[#704214]/50 transition-all"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <span className="inline-block px-2 py-0.5 rounded-full bg-[#704214] text-white text-[10px] font-bold uppercase tracking-wider">
+                                {cp.badge || 'OFFER'}
+                              </span>
+                              <h3 className="text-sm font-bold text-[#2B1E16] truncate">{cp.title}</h3>
+                              <p className="text-[11px] text-[#7A6E65] truncate">{cp.subtitle}</p>
+                              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                {Number(cp.minPurchaseAmount) > 0 && (
+                                  <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#EADBCC] font-semibold text-[#605248]">
+                                    Min: ₹{cp.minPurchaseAmount}
+                                  </span>
+                                )}
+                                {cp.firstOrderOnly && (
+                                  <span className="text-[10px] bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-semibold text-amber-800">
+                                    1st Order Only
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyAndApplyCoupon(cp.code)}
+                              className={`shrink-0 px-3 py-2 rounded-xl border-2 border-dashed font-mono font-bold text-xs flex items-center gap-1.5 transition-all ${
+                                isCopied
+                                  ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                                  : 'border-[#704214] bg-white text-[#704214] hover:bg-[#704214] hover:text-white'
+                              }`}
+                            >
+                              <span>{cp.code}</span>
+                              {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

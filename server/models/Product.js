@@ -25,7 +25,9 @@ const productSchema = new mongoose.Schema({
     name: { type: String, default: 'Default' },
     color: { type: String, default: 'Beige' },
     hex: { type: String, default: '#E4CFBA' },
-    image: { type: String, default: '' }
+    image: { type: String, default: '' },
+    price: { type: Number },
+    stock: { type: Number }
   }],
   sizes: [{ type: String }],
   features: [{ type: String }],

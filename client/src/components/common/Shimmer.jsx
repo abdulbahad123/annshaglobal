@@ -39,3 +39,4 @@ export function ProductGridShimmer({ count = 8, cols = 4 }) {
     </div>
   );
 }
+

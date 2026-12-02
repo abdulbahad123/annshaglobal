@@ -112,8 +112,7 @@ export default function ProductDetailPage({
 
   useEffect(() => {
     let isMounted = true;
-    fetch('http://127.0.0.1:5000/api/v1/coupons')
-      .then(r => r.json())
+    axiosClient.get('/coupons')
       .then(data => {
         if (isMounted && data?.success && data.coupons?.length > 0) {
           setLiveCoupons(data.coupons);
@@ -163,9 +162,18 @@ export default function ProductDetailPage({
       ];
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState(product.variants?.[0] || null);
+  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || null);
   const [quantity, setQuantity] = useState(1);
   const [isCopied, setIsCopied] = useState(false);
   const [copiedCoupon, setCopiedCoupon] = useState(null);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setSelectedVariant(product.variants?.[0] || null);
+    setSelectedSize(product.sizes?.[0] || null);
+    setQuantity(1);
+  }, [product?._id]);
 
   // Live Urgency Countdown Timer (ticking hh:mm:ss)
   const [timeLeft, setTimeLeft] = useState({
@@ -264,7 +272,9 @@ export default function ProductDetailPage({
 
   // Pricing calculations
   const isFavorited = isInWishlist(product._id);
-  const currentPrice = Number(product.price) || 851;
+  const currentPrice = Number(selectedVariant?.price) > 0
+    ? Number(selectedVariant.price)
+    : (Number(product.price) || 851);
   const comparePrice = Number(product.comparePrice) || Math.round(currentPrice * 1.17);
   const savings = Math.max(0, comparePrice - currentPrice);
   const discountPercent = comparePrice > currentPrice ? Math.round((savings / comparePrice) * 100) : 14;
@@ -285,7 +295,7 @@ export default function ProductDetailPage({
 
   // Buy Now handler
   const handleBuyNowClick = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, selectedVariant, selectedSize);
     if (onBuyNow) {
       onBuyNow();
     }
@@ -416,7 +426,7 @@ export default function ProductDetailPage({
           <div className="lg:col-span-6 lg:sticky lg:top-24 self-start flex flex-col gap-3">
             
             {/* Main Showcase Image Card */}
-            <div className="w-full relative aspect-square max-h-[580px] rounded-3xl bg-white border border-[#EADBCC] p-6 sm:p-8 flex items-center justify-center overflow-hidden shadow-sm group">
+            <div className="w-full relative aspect-square max-h-[580px] rounded-3xl bg-white border border-[#EADBCC] flex items-center justify-center overflow-hidden shadow-sm group">
               {/* Expand Fullscreen Button */}
               <button
                 onClick={() => window.open(galleryImages[activeImageIndex] || product.images?.[0], '_blank')}
@@ -443,7 +453,7 @@ export default function ProductDetailPage({
               <img
                 src={galleryImages[activeImageIndex] || product.images?.[0] || '/images/products/stylish-handbag.webp'}
                 alt={product.title}
-                className="w-full h-full object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
 
@@ -577,6 +587,78 @@ export default function ProductDetailPage({
               </div>
             </div>
 
+            {/* Product Variants & Sizes Selection */}
+            {((Array.isArray(product.variants) && product.variants.length > 0) || (Array.isArray(product.sizes) && product.sizes.length > 0)) && (
+              <div className="p-3.5 rounded-2xl bg-white border border-[#EADBCC] space-y-3 shadow-xs">
+                {Array.isArray(product.variants) && product.variants.length > 0 && (
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-bold text-[#2B1E16] block">
+                      Option / Color:{' '}
+                      <span className="text-[#704214]">
+                        {selectedVariant?.name || selectedVariant?.color || 'Selected'}
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {product.variants.map((v, i) => {
+                        const isSelected = selectedVariant?.name === v.name || selectedVariant?.color === v.color;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => {
+                              setSelectedVariant(v);
+                              if (v.image) {
+                                const imgIdx = galleryImages.findIndex(g => g === v.image);
+                                if (imgIdx >= 0) setActiveImageIndex(imgIdx);
+                              }
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                              isSelected
+                                ? 'border-[#704214] bg-[#FAF5EE] text-[#704214] ring-2 ring-[#704214]/20 shadow-xs'
+                                : 'border-[#EADBCC] bg-white text-[#605248] hover:border-[#704214]/50'
+                            }`}
+                            title={v.name || v.color}
+                          >
+                            {v.hex && (
+                              <span
+                                className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                                style={{ backgroundColor: v.hex || v.colorCode || '#E4CFBA' }}
+                              />
+                            )}
+                            <span>{v.name || v.color}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {Array.isArray(product.sizes) && product.sizes.length > 0 && (
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-bold text-[#2B1E16] block">
+                      Size: <span className="text-[#704214]">{selectedSize || product.sizes[0]}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {product.sizes.map((s, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setSelectedSize(s)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                            (selectedSize || product.sizes[0]) === s
+                              ? 'bg-[#704214] text-white shadow-xs'
+                              : 'bg-[#FAF5EE] text-[#605248] border border-[#EADBCC] hover:bg-[#F0E7DB]'
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* ======================================================== */}
             {/* Task 2: SINGLE ROW: Quantity Counter + Add to Cart + BUY NOW */}
             {/* ======================================================== */}
@@ -605,7 +687,7 @@ export default function ProductDetailPage({
 
                 {/* Add to Cart Button */}
                 <button
-                  onClick={() => addToCart(product, quantity)}
+                  onClick={() => addToCart(product, quantity, selectedVariant, selectedSize)}
                   className="flex-1 h-12 px-5 bg-[#1E293B] hover:bg-[#0F172A] text-white rounded-2xl text-xs sm:text-sm font-bold tracking-wide shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 shrink-0 sm:shrink"
                 >
                   <ShoppingBag className="w-4 h-4" />

@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { ProductGridShimmer } from '../common/Shimmer';
 
-const ITEMS_PER_PAGE = 12; // 3 rows of 4 columns on desktop
+const ITEMS_PER_PAGE = 15; // 3 rows of 5 columns on desktop
 
 export default function ProductTabs({ products = [], onSelectProduct, onViewAll, loading = false }) {
   const [activeTab, setActiveTab] = useState('todays_deals');
@@ -102,11 +102,11 @@ export default function ProductTabs({ products = [], onSelectProduct, onViewAll,
         </div>
       </div>
 
-      {/* Product Cards Grid: 3 Rows on Desktop (4 columns x 3 rows = 12 items) */}
+      {/* Product Cards Grid: 5 columns on Desktop */}
       {loading || products.length === 0 ? (
-        <ProductGridShimmer count={12} />
+        <ProductGridShimmer count={15} />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
           {currentProducts.map((product) => (
             <ProductCard
               key={product._id}

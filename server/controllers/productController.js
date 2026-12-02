@@ -116,7 +116,11 @@ export const getProductBySlug = async (req, res, next) => {
   try {
     const slug = req.params.slug;
     if (isMongoConnected()) {
-      const product = await Product.findOne({ slug, isActive: true }).populate('category', 'name slug');
+      const isObjectId = /^[0-9a-fA-F]{24}$/.test(slug);
+      const query = isObjectId
+        ? { $or: [{ _id: slug }, { slug }] }
+        : { slug, isActive: true };
+      const product = await Product.findOne(query).populate('category', 'name slug');
       if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
       return res.status(200).json({ success: true, product });
     }

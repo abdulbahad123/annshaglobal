@@ -161,3 +161,4 @@ export const deleteInquiry = async (req, res, next) => {
     next(err);
   }
 };
+

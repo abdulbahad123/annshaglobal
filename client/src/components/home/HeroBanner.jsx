@@ -28,14 +28,35 @@ export default function HeroBanner({ banners = [], valueProps = [], onShopNow })
   const slides = (banners && banners.length > 0) ? banners : defaultBanners;
   const slide = slides[currentSlide] || slides[0] || defaultBanners[0];
 
-  // Default Trust Badges matching Reference Image 2 pixel-by-pixel
+  // Default Trust Badges matching Reference Image 2
   const defaultTrustBadges = [
-    { title: 'Premium Quality', subtitle: 'Always', icon: 'gem' },
-    { title: 'Free Shipping', subtitle: 'On Orders Above $50', icon: 'truck' },
-    { title: 'Secure Payments', subtitle: '100% Secure', icon: 'shield' }
+    { title: 'Free Shipping', subtitle: 'On All Orders', icon: 'truck' },
+    { title: 'Secure Payments', subtitle: '100% Secure', icon: 'shield' },
+    { title: 'Easy Returns', subtitle: 'Within 7 Days', icon: 'rotate' },
+    { title: 'Exclusive Offers', subtitle: 'Save More', icon: 'gift' }
   ];
 
-  const badges = (valueProps && valueProps.length >= 3) ? valueProps.slice(0, 3) : defaultTrustBadges;
+  const trustBadges = defaultTrustBadges.map((def, idx) => {
+    const custom = Array.isArray(valueProps) ? valueProps[idx] : null;
+    if (custom && (custom.title || custom.subtitle)) {
+      return {
+        title: custom.title || def.title,
+        subtitle: custom.subtitle || def.subtitle,
+        icon: custom.icon || def.icon
+      };
+    }
+    return def;
+  });
+
+  const renderTrustIcon = (iconName, idx) => {
+    const key = (iconName || '').toLowerCase();
+    if (key.includes('truck') || (!key && idx === 0)) return <Truck className="w-4 sm:w-5 h-4 sm:h-5" />;
+    if (key.includes('shield') || (!key && idx === 1)) return <ShieldCheck className="w-4 sm:w-5 h-4 sm:h-5" />;
+    if (key.includes('rotate') || key.includes('return') || (!key && idx === 2)) return <RotateCcw className="w-4 sm:w-5 h-4 sm:h-5" />;
+    if (key.includes('gem')) return <Gem className="w-4 sm:w-5 h-4 sm:h-5" />;
+    if (key.includes('sparkle')) return <Sparkles className="w-4 sm:w-5 h-4 sm:h-5" />;
+    return <Gift className="w-4 sm:w-5 h-4 sm:h-5" />;
+  };
 
   // Auto-play timer for slider (6 seconds)
   useEffect(() => {
@@ -135,50 +156,22 @@ export default function HeroBanner({ banners = [], valueProps = [], onShopNow })
         </div>
       </div>
 
-      {/* 4 Trust Badges Horizontal Card Bar (Matching Reference Images 2, 4 & 9) */}
+      {/* 4 Trust Badges Horizontal Card Bar (Dynamic from CMS valueProps) */}
       <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 mt-4 sm:mt-5">
         <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#F0E7DB] shadow-sm grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-        <div className="flex items-center gap-3">
-          <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 text-[#704214]">
-            <Truck className="w-4 sm:w-5 h-4 sm:h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-bold text-[#2B1E16] leading-tight">Free Shipping</p>
-            <p className="text-[10px] sm:text-xs text-[#7A6E65]">On All Orders</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 text-[#704214]">
-            <ShieldCheck className="w-4 sm:w-5 h-4 sm:h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-bold text-[#2B1E16] leading-tight">Secure Payments</p>
-            <p className="text-[10px] sm:text-xs text-[#7A6E65]">100% Secure</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 text-[#704214]">
-            <RotateCcw className="w-4 sm:w-5 h-4 sm:h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-bold text-[#2B1E16] leading-tight">Easy Returns</p>
-            <p className="text-[10px] sm:text-xs text-[#7A6E65]">Within 7 Days</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 text-[#704214]">
-            <Gift className="w-4 sm:w-5 h-4 sm:h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-bold text-[#2B1E16] leading-tight">Exclusive Offers</p>
-            <p className="text-[10px] sm:text-xs text-[#7A6E65]">Save More</p>
-          </div>
+          {trustBadges.map((badge, idx) => (
+            <div key={idx} className="flex items-center gap-3">
+              <div className="w-8 sm:w-10 h-8 sm:h-10 rounded-xl bg-[#FAF5EE] flex items-center justify-center shrink-0 text-[#704214]">
+                {renderTrustIcon(badge.icon, idx)}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-[#2B1E16] leading-tight truncate">{badge.title}</p>
+                <p className="text-[10px] sm:text-xs text-[#7A6E65] truncate">{badge.subtitle}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
-  </section>
+    </section>
   );
 }

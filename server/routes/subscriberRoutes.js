@@ -13,3 +13,4 @@ router.get('/', verifyToken, requireAdmin, getAllSubscribers);
 router.delete('/:id', verifyToken, requireAdmin, deleteSubscriber);
 
 export default router;
+

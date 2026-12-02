@@ -56,7 +56,7 @@ export default function WishlistPage({ onSelectProduct, onShopNow }) {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {wishlist.map((product) => (
             <div
               key={product._id}

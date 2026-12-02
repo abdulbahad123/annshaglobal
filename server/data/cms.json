@@ -34,19 +34,24 @@
   ],
   "valueProps": [
     {
-      "title": "Premium Quality",
-      "subtitle": "Always",
-      "icon": "gem"
-    },
-    {
       "title": "Free Shipping",
-      "subtitle": "On Orders Above ",
+      "subtitle": "On All Orders",
       "icon": "truck"
     },
     {
       "title": "Secure Payments",
       "subtitle": "100% Secure",
-      "icon": "shield-check"
+      "icon": "shield"
+    },
+    {
+      "title": "Easy Returns",
+      "subtitle": "Within 7 Days",
+      "icon": "rotate"
+    },
+    {
+      "title": "Exclusive Offers",
+      "subtitle": "Save More",
+      "icon": "gift"
     }
   ],
   "promoBanners": {
